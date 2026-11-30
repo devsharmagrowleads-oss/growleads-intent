@@ -114,7 +114,8 @@ function scorePainExpression(text, painKeywords, competitors) {
   const strongPain = ['frustrated', 'struggling', 'broken', 'nightmare', 'terrible', 'worst',
     'hate', "doesn't work", 'failing', 'disaster', 'waste of money', 'looking for alternative',
     'switching from', 'disappointed'];
-  for (const p of strongPain) { if (lower.includes(p)) score += 3; }
+  // Anchor at a word start so "hate" doesn't fire inside "whatever" (but "hated" still counts)
+  for (const p of strongPain) { if (new RegExp(`\\b${p}`).test(lower)) score += 3; }
 
   // Campaign-specific pain keywords
   for (const kw of painKeywords) {
