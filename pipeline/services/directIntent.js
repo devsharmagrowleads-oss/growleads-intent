@@ -22,7 +22,8 @@ const axios = require('axios');
 // Patterns that indicate the commenter is asking about / claiming / buying a service.
 // Lowercased text is matched. Any single match triggers AI verification.
 const INTENT_PATTERNS = [
-  /\binterested\b/,
+  // "not interested" / "not really interested" / "never interested" are refusals, not intent
+  /(?<!\b(?:not|never)\s+(?:\w+\s+)?)\binterested\b/,
   /\bdm\s+me\b/,
   /\bhow\s+(do\s+i|to)\s+(sign\s*up|buy|get\s+started|book|schedule)/,
   /\b(pricing|cost|how\s+much|quote|rate\s+card)\b/,
