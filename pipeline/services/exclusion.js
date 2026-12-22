@@ -105,7 +105,8 @@ function isExcludedPerson(profile = {}) {
   // the company NAME only (denylist name, or the name itself is an outbound/sales-
   // tech peer) — NOT the job title, so "SDR at Lenovo" is not a false interlink.
   for (const e of exps) {
-    const co = (e.subtitle || '').replace(/\s*[·|.].*$/, '').trim();   // strip "· Full-time" etc.
+    // strip "· Full-time" etc. — but keep domain names like "Apollo.io" whole
+    const co = (e.subtitle || '').replace(/\s*(?:[·|]|\.(?=\s|$)).*$/, '').trim();
     if (!co) continue;
     if (denyNames().has(cleanName(co)) || KEYWORD.test(co))
       return { excluded: true, reason: `experience at peer company (${co})` };
