@@ -36,7 +36,15 @@ function getActiveCampaignFile() {
   return fullPath;
 }
 
+// Rejects names that don't resolve to a file. Saving one would look like it worked,
+// then the next CLI run would silently fall back to the first campaign.
 function setActiveCampaign(filename) {
+  const fullPath = filename ? path.join(CAMPAIGNS_DIR, filename) : null;
+  if (!fullPath || !fs.existsSync(fullPath) || !fs.statSync(fullPath).isFile()) {
+    const available = listCampaigns().map(c => c.filename).join(', ') || '(none)';
+    const problem = filename ? `campaign not found: ${filename}` : 'no campaign file given';
+    throw new Error(`${problem}. Available: ${available}`);
+  }
   fs.writeFileSync(STATE_FILE, filename, 'utf-8');
 }
 

@@ -4,7 +4,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
-const { parseCampaign } = require('../services/campaign');
+const { parseCampaign, setActiveCampaign, listCampaigns } = require('../services/campaign');
 
 // Writes a throwaway campaign file and returns its parsed config.
 function parse(markdown) {
@@ -57,6 +57,25 @@ test('parseCampaign reads case studies under the "Case Studies Available" header
     'Example Co grew pipeline 3x',
     'Sample Inc cut ramp time in half'
   ]);
+});
+
+test('setActiveCampaign rejects missing or unknown files without saving them', (t) => {
+  const write = t.mock.method(fs, 'writeFileSync', () => {});
+
+  assert.throws(() => setActiveCampaign(undefined), /no campaign file given/);
+  assert.throws(() => setActiveCampaign(''), /no campaign file given/);
+  assert.throws(() => setActiveCampaign('no-such-campaign.md'), /campaign not found: no-such-campaign\.md/);
+  assert.throws(() => setActiveCampaign('.'), /campaign not found/); // a directory, not a file
+  assert.strictEqual(write.mock.callCount(), 0);
+});
+
+test('setActiveCampaign saves the name of an existing campaign', (t) => {
+  const { filename } = listCampaigns()[0];
+  const write = t.mock.method(fs, 'writeFileSync', () => {});
+
+  setActiveCampaign(filename);
+  assert.strictEqual(write.mock.callCount(), 1);
+  assert.strictEqual(write.mock.calls[0].arguments[1], filename);
 });
 
 test('parseCampaign falls back to the short "Case Studies" header', () => {
